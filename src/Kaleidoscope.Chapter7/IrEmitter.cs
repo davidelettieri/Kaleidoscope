@@ -7,7 +7,7 @@ using static Kaleidoscope.Shared.AST.ExpressionType;
 
 namespace Kaleidoscope;
 
-public class IrEmitter : IExpressionVisitor, IDisposable, IIrEmitter
+public sealed class IrEmitter : IExpressionVisitor, IDisposable, IIrEmitter
 {
     private readonly record struct FunctionSymbol(PrototypeExpression Prototype, bool HasBody);
 
