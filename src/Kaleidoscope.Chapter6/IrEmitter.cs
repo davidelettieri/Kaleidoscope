@@ -7,7 +7,7 @@ using static Kaleidoscope.Shared.AST.ExpressionType;
 
 namespace Kaleidoscope;
 
-public sealed class IrEmitter : IExpressionVisitor, IDisposable
+public sealed class IrEmitter : IExpressionVisitor, IDisposable, IIrEmitter
 {
     private readonly record struct FunctionSymbol(PrototypeExpression Prototype, bool HasBody);
     
@@ -34,13 +34,13 @@ public sealed class IrEmitter : IExpressionVisitor, IDisposable
         }
     }
 
-    internal void BeginBatch()
+    public void BeginBatch()
         => _batchSnapshot = new(_symbols);
 
-    internal void CommitBatch()
+    public void CommitBatch()
         => _batchSnapshot = null;
 
-    internal void AbortBatch()
+    public void AbortBatch()
     {
         if (_batchSnapshot is null)
             return;
@@ -53,7 +53,7 @@ public sealed class IrEmitter : IExpressionVisitor, IDisposable
         DiscardModule();
     }
 
-    internal LLVMModuleRef ExtractModuleAndReset(string newModuleName)
+    public LLVMModuleRef ExtractModuleAndReset(string newModuleName)
     {
         var activeModule = _module;
         _moduleName = newModuleName;

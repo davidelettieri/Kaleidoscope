@@ -1,9 +1,6 @@
-using Kaleidoscope.Shared;
-using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Kaleidoscope;
+namespace Kaleidoscope.Shared;
 
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 public delegate double KaleidoscopeDelegate();

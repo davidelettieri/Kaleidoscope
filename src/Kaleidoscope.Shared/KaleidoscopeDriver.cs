@@ -1,12 +1,10 @@
 using Kaleidoscope.Shared.AST;
-using System;
-using System.Collections.Generic;
 
-namespace Kaleidoscope;
+namespace Kaleidoscope.Shared;
 
-public class KaleidoscopeDriver(IrEmitter generator, OrcJitEngine jit)
+public class KaleidoscopeDriver(IIrEmitter generator, OrcJitEngine jit)
 {
-    private readonly IrEmitter _generator = generator;
+    private readonly IIrEmitter _generator = generator;
     private readonly OrcJitEngine _jit = jit;
     private int _anonCounter;
 

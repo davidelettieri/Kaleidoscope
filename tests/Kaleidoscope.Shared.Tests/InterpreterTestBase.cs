@@ -16,8 +16,13 @@ public abstract class InterpreterTestBase : IDisposable
         Console.SetOut(_stringWriter);
     }
 
+    protected string Output => _stringWriter.ToString();
+
     protected void AssertSingleLineOutput(string expected)
          => Assert.Equal($"> {expected}{Environment.NewLine}", _stringWriter.ToString());
+
+    protected void AssertOutput(string expected)
+         => Assert.Equal(expected, _stringWriter.ToString());
 
     protected List<Expression> Parse(string source)
     {
