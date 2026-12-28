@@ -4,30 +4,40 @@ using System.IO;
 
 namespace Kaleidoscope;
 
-class Program
+static class Program
 {
-    private static readonly Interpreter Interpreter = new();
     private static readonly Parser Parser = new();
+
     static void Main(string[] args)
     {
+        using var jit = new OrcJitEngine();
+        using var generator = new IrEmitter(jit.Context);
+        var driver = new KaleidoscopeDriver(generator, jit);
         if (args.Length == 1)
         {
-            RunFile(args[0]);
+            RunFile(driver, args[0]);
         }
         else
         {
-            RunRepl();
+            RunRepl(driver);
         }
-
     }
 
-    static void RunFile(string path)
+    static void RunFile(KaleidoscopeDriver driver, string path)
     {
-        var source = File.ReadAllText(path);
-        Run(source);
+        try
+        {
+            var source = File.ReadAllText(path);
+            Run(driver, source, interactive: false);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+            Environment.ExitCode = 1;
+        }
     }
 
-    static void RunRepl()
+    static void RunRepl(KaleidoscopeDriver driver)
     {
         while (true)
         {
@@ -38,19 +48,32 @@ class Program
                 Console.WriteLine("See you soon!");
                 return;
             }
-            Run(source);
+
+            Run(driver, source, interactive: true);
         }
     }
 
-    static void Run(string source)
+    static void Run(KaleidoscopeDriver driver, string source, bool interactive)
     {
-        var scanner = new Scanner(source);
-        var tokens = scanner.ScanTokens();
-        var ast = Parser.Parse(tokens);
-
-        if (ast is not null)
+        try
         {
-            Interpreter.Run(ast);
+            var scanner = new Scanner(source);
+            var tokens = scanner.ScanTokens();
+            var ast = Parser.Parse(tokens);
+            if (ast is null)
+            {
+                if (!interactive)
+                    Environment.ExitCode = 1;
+                return;
+            }
+
+            driver.Run(ast);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+            if (!interactive)
+                Environment.ExitCode = 1;
         }
     }
 }
